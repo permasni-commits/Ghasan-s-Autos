@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bing Auto Search (Iframe Mode)</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #0f172a;
+      color: white;
+    }
+
+    .top {
+      padding: 15px;
+      background: #1e293b;
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      border-radius: 8px;
+      border: none;
+    }
+
+    input, select {
+      background: #334155;
+      color: white;
+    }
+
+    button {
+      background: #38bdf8;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    iframe {
+      width: 100%;
+      height: calc(100vh - 260px);
+      border: none;
+      background: white;
+    }
+
+    .status {
+      font-size: 12px;
+      margin-top: 5px;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top">
+    <h3>Bing Auto Search (Web Mode)</h3>
+
+    <input type="text" id="keyword" placeholder="Masukkan keyword" />
+
+    <select id="engine">
+      <option value="bing">Bing</option>
+      <option value="google">Google</option>
+      <option value="youtube">YouTube</option>
+    </select>
+
+    <input type="number" id="count" placeholder="Jumlah pencarian" />
+    <input type="number" id="delay" placeholder="Delay (detik)" />
+
+    <button onclick="startSearch()">Start</button>
+    <button onclick="stopSearch()">Stop</button>
+
+    <div class="status" id="status">Status: Idle</div>
+  </div>
+
+  <iframe id="viewer"></iframe>
+
+  <script>
+    let running = false;
+    let current = 0;
+    let interval;
+
+    function randomizeKeyword(base) {
+      return base + ' ' + Math.floor(Math.random() * 9999);
+    }
+
+    function buildUrl(engine, keyword) {
+      if (engine === 'bing') return `https://www.bing.com/search?q=${encodeURIComponent(keyword)}`;
+      if (engine === 'google') return `https://www.google.com/search?q=${encodeURIComponent(keyword)}`;
+      if (engine === 'youtube') return `https://www.youtube.com/results?search_query=${encodeURIComponent(keyword)}`;
+    }
+
+    function startSearch() {
+      const keyword = document.getElementById('keyword').value;
+      const engine = document.getElementById('engine').value;
+      const count = parseInt(document.getElementById('count').value);
+      const delay = parseInt(document.getElementById('delay').value) * 1000;
+
+      if (!keyword || !count || !delay) {
+        alert('Isi semua dulu!');
+        return;
+      }
+
+      running = true;
+      current = 0;
+
+      interval = setInterval(() => {
+        if (!running || current >= count) {
+          clearInterval(interval);
+          document.getElementById('status').innerText = 'Selesai';
+          return;
+        }
+
+        const finalKeyword = randomizeKeyword(keyword);
+        const url = buildUrl(engine, finalKeyword);
+
+        document.getElementById('viewer').src = url;
+        document.getElementById('status').innerText = `Search ke-${current + 1}`;
+
+        current++;
+      }, delay);
+    }
+
+    function stopSearch() {
+      running = false;
+      clearInterval(interval);
+      document.getElementById('status').innerText = 'Dihentikan';
+    }
+  </script>
+
+</body>
+</html>
